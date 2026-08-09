@@ -1,0 +1,104 @@
+{
+  "name": "Lead Intake -> AI Multi-Agent Business OS",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intake",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Website Form Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Normalize the incoming form payload into the LeadIntake contract\nconst body = items[0].json.body || items[0].json;\nreturn [{\n  json: {\n    company_name: body.company_name,\n    contact_name: body.name,\n    contact_email: body.email,\n    website: body.website || null,\n    industry: body.industry || null,\n    notes: body.message || null,\n    source: 'n8n'\n  }\n}];"
+      },
+      "id": "normalize-payload",
+      "name": "Normalize Lead Payload",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BUSINESS_OS_BASE_URL}}/api/v1/webhooks/n8n/lead-intake",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Signature-256",
+              "value": "={{$env.BUSINESS_OS_WEBHOOK_SIGNATURE}}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{$json}}"
+      },
+      "id": "call-business-os",
+      "name": "Trigger Agent Pipeline",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300],
+      "notes": "BUSINESS_OS_WEBHOOK_SIGNATURE must be pre-computed as HMAC-SHA256(N8N_WEBHOOK_SECRET, body) by an upstream Function node or a Code node using crypto, matching app.webhooks.verify_webhook_signature."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {"caseSensitive": true, "leftValue": "", "typeValidation": "strict"},
+          "conditions": [
+            {"leftValue": "={{$json.status}}", "rightValue": "researching", "operator": {"type": "string", "operation": "equals"}}
+          ]
+        }
+      },
+      "id": "check-accepted",
+      "name": "Pipeline Accepted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "channel": "#sales-alerts",
+        "text": "=New lead run started: {{$json.run_id}} for {{$('Normalize Lead Payload').item.json.company_name}}"
+      },
+      "id": "notify-slack",
+      "name": "Notify Sales Channel",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1120, 220]
+    },
+    {
+      "parameters": {
+        "channel": "#automation-errors",
+        "text": "=Lead intake pipeline call failed or was rejected for payload: {{JSON.stringify($json)}}"
+      },
+      "id": "notify-error",
+      "name": "Notify Error Channel",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1120, 400]
+    }
+  ],
+  "connections": {
+    "Website Form Webhook": {"main": [[{"node": "Normalize Lead Payload", "type": "main", "index": 0}]]},
+    "Normalize Lead Payload": {"main": [[{"node": "Trigger Agent Pipeline", "type": "main", "index": 0}]]},
+    "Trigger Agent Pipeline": {"main": [[{"node": "Pipeline Accepted?", "type": "main", "index": 0}]]},
+    "Pipeline Accepted?": {
+      "main": [
+        [{"node": "Notify Sales Channel", "type": "main", "index": 0}],
+        [{"node": "Notify Error Channel", "type": "main", "index": 0}]
+      ]
+    }
+  },
+  "note": "Credentials (Slack OAuth token, BUSINESS_OS_WEBHOOK_SIGNATURE) are NOT included in this export. Configure them in n8n's credential store before importing."
+}

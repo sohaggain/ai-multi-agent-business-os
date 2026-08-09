@@ -1,0 +1,7 @@
+(Reserved for future use.)
+
+The current Reporting Agent implementation is deterministic (no LLM call) —
+it assembles the PipelineReport directly from the structured outputs of the
+prior four agents. This file documents where an LLM-authored executive
+summary could be introduced later without changing the agent's public
+interface.

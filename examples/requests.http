@@ -1,0 +1,46 @@
+### AI Multi-Agent Business Operating System — example requests
+### Base URL for local dev
+@baseUrl = http://localhost:8000
+@apiKey = dev-local-key
+
+### Health check
+GET {{baseUrl}}/health
+
+### Start a new pipeline run
+POST {{baseUrl}}/api/v1/runs
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "company_name": "Acme Logistics",
+  "contact_name": "Jordan Rivera",
+  "contact_email": "jordan@acmelogistics.com",
+  "website": "https://acmelogistics.example.com",
+  "industry": "Logistics",
+  "notes": "Inbound from website contact form. Asked about automating dispatch.",
+  "source": "manual"
+}
+
+### Get run status (replace {{runId}} with the id returned above)
+GET {{baseUrl}}/api/v1/runs/{{runId}}
+X-API-Key: {{apiKey}}
+
+### Approve CRM write (human-in-the-loop gate #1)
+POST {{baseUrl}}/api/v1/runs/{{runId}}/approve/crm
+X-API-Key: {{apiKey}}
+
+### Approve outreach send (human-in-the-loop gate #2)
+POST {{baseUrl}}/api/v1/runs/{{runId}}/approve/outreach
+X-API-Key: {{apiKey}}
+
+### n8n signed webhook intake (X-Signature-256 = HMAC-SHA256(N8N_WEBHOOK_SECRET, body))
+POST {{baseUrl}}/api/v1/webhooks/n8n/lead-intake
+Content-Type: application/json
+X-Signature-256: replace-with-computed-hmac-signature
+
+{
+  "company_name": "Northwind Freight",
+  "contact_name": "Sam Lee",
+  "contact_email": "sam@northwindfreight.example.com",
+  "source": "n8n"
+}
