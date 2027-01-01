@@ -16,14 +16,8 @@
 [ ] Tests passed — NOT run in this sandbox (network-isolated); run locally: `pip install -r requirements-dev.txt && pytest`
 [x] Documentation completed (architecture, api, setup, security, testing, deployment, troubleshooting, agent-architecture, mcp-architecture, database-schema)
 [x] README completed
-[ ] Screenshots captured — plan ready in career/screenshot-plan.md, not yet captured
-[ ] Demo video recorded — script ready in career/demo-video-script.md, not yet recorded
 [ ] Live demo deployed — not deployed
 [ ] GitHub uploaded — ready to push, not yet pushed
-[x] Portfolio page content created (career/portfolio-content.md)
-[x] Resume entry created (career/resume-bullets.md)
-[x] LinkedIn description created (career/linkedin-post.md)
-[x] Interview preparation completed (career/interview-qa.md — 40 Q&A pairs)
 
 ## Maturity Level
 

@@ -306,8 +306,7 @@ docs/screenshots/06-docker-compose-up.png
 ## Demo Video
 
 Demo video will be added after implementation is run end-to-end against a
-real Anthropic/OpenAI key and a real (or fake) CRM. Script:
-[`career/demo-video-script.md`](career/demo-video-script.md).
+real Anthropic/OpenAI key and a real (or fake) CRM.
 
 ## Live Demo
 
