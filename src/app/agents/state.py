@@ -5,7 +5,7 @@ output back. Keeping outputs namespaced (research/sales/crm/communication/
 report) avoids agents overwriting each other's fields and gives us a clean
 audit trail when the state is persisted to LeadRun.state.
 """
-from typing import Any, TypedDict
+from typing import TypedDict
 
 from app.schemas.lead import LeadIntake
 

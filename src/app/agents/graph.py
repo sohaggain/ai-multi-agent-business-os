@@ -27,6 +27,15 @@ from app.config import Settings
 from app.llm.base import LLMProvider
 
 
+def _node(agent, *dependencies):
+    """Wrap an async agent so LangGraph awaits it. A plain lambda would hand back a coroutine."""
+
+    async def run(state: PipelineState):
+        return await agent(state, *dependencies)
+
+    return run
+
+
 def route_after_sales(state: PipelineState) -> str:
     return "reporting_agent" if state.get("disqualified") else "crm_agent"
 
@@ -40,11 +49,11 @@ def build_graph(
 ):
     graph = StateGraph(PipelineState)
 
-    graph.add_node("research_agent", lambda s: run_research_agent(s, llm, research_source))
-    graph.add_node("sales_agent", lambda s: run_sales_agent(s, llm))
-    graph.add_node("crm_agent", lambda s: run_crm_agent(s, crm_adapter))
-    graph.add_node("communication_agent", lambda s: run_communication_agent(s, llm))
-    graph.add_node("send_outreach", lambda s: send_outreach(s, notifier))
+    graph.add_node("research_agent", _node(run_research_agent, llm, research_source))
+    graph.add_node("sales_agent", _node(run_sales_agent, llm))
+    graph.add_node("crm_agent", _node(run_crm_agent, crm_adapter))
+    graph.add_node("communication_agent", _node(run_communication_agent, llm))
+    graph.add_node("send_outreach", _node(send_outreach, notifier))
     graph.add_node("reporting_agent", run_reporting_agent)
 
     graph.set_entry_point("research_agent")
